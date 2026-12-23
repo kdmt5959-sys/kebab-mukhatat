@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كباب المخطط | طلب أونلاين</title>
+  <style>
+    :root {
+      --bg: #0f0d0b;
+      --card: #191512;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --text: #f5efe6;
+      --muted: #b5a998;
+      --danger: #e05252;
+      --ok: #38b279;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 110px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(15,13,11,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(212,175,55,0.25);
+      padding: 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: var(--gold); letter-spacing: 0.5px; }
+    .brand small { color: var(--muted); }
+    .status-badge {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      border: 1px solid currentColor;
+    }
+    .open { color: var(--ok); background: rgba(56,178,121,0.12); }
+    .closed { color: var(--danger); background: rgba(224,82,82,0.12); }
+    main { max-width: 760px; margin: 20px auto; padding: 0 16px; }
+    .menu-grid { display: grid; gap: 12px; }
+    .item {
+      background: var(--card); border: 1px solid rgba(212,175,55,0.18);
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .item h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .item p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .price { color: var(--gold); font-weight: 700; margin-top: 6px; display: inline-block; }
+    .btn {
+      background: var(--gold); color: #120f0a; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #16120f; border-top: 1px solid rgba(212,175,55,0.35);
+      padding: 14px 16px;
+    }
+    .cart-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal.show { display: flex; }
+    .sheet {
+      width: 100%; max-width: 480px; background: var(--card);
+      border: 1px solid rgba(212,175,55,0.35); border-radius: 16px; padding: 20px;
+    }
+    input, textarea {
+      width: 100%; margin-top: 8px; margin-bottom: 12px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+      background: #110e0c; color: var(--text);
+    }
+    .row { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.15); }
+    .msg { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--gold-soft); color: var(--gold); display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>كباب المخطط</h1>
+      <small>مشويات فاخرة على الفحم</small>
+    </div>
+    <div id="shopStatus" class="status-badge open">جاري التحقق...</div>
+  </header>
+
+  <main>
+    <div id="menu" class="menu-grid"></div>
+    <div id="orderMsg" class="msg"></div>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-inner">
+      <div>
+        <strong id="cartCount">السلة: 0 صنف</strong>
+        <div style="color:var(--muted); font-size:0.88rem;">الإجمالي: <span id="cartTotal">0</span> ر.س</div>
+      </div>
+      <button id="checkoutBtn" class="btn" disabled>إتمام الطلب</button>
+    </div>
+  </div>
+
+  <div id="checkoutModal" class="modal">
+    <div class="sheet">
+      <h3 style="margin-top:0; color:var(--gold);">تأكيد الطلب</h3>
+      <label>اسم العميل</label>
+      <input id="custName" type="text" placeholder="مثال: أبو محمد" required />
+      <label>رقم الجوال</label>
+      <input id="custPhone" type="tel" placeholder="05xxxxxxxx" required />
+      <label>ملاحظات (اختياري)</label>
+      <textarea id="custNotes" rows="2" placeholder="بدون بصل، زيادة ثوم..."></textarea>
+      <div class="row">
+        <button id="closeModal" class="btn btn-ghost">إلغاء</button>
+        <button id="submitOrder" class="btn">إرسال الطلب</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore, doc, onSnapshot, collection, addDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyByNewhK3TOw07-H6MtnhrxgBJhKqqHkFE",
+      authDomain: "kebab-mukhatat.firebaseapp.com",
+      projectId: "kebab-mukhatat",
+      storageBucket: "kebab-mukhatat.firebasestorage.app",
+      messagingSenderId: "157238948620",
+      appId: "1:157238948620:web:69827baf75a0d14222cf29",
+      measurementId: "G-22MR5DQ08G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const MENU_ITEMS = [
+      { id: "kebab-mix", name: "صحن كباب مشكل", desc: "لحم ودجاج متبل على الفحم مع خبز وحمص", price: 38 },
+      { id: "awsal", name: "أوصال لحم فاخر", desc: "قطع لحم طرية مشوية مع صوص خاص", price: 44 },
+      { id: "shish", name: "شيش طاووق", desc: "أوراك دجاج متبلة بالليمون والثوم", price: 32 },
+      { id: "arayes", name: "عرايس لحم بالمخطط", desc: "خبز محمص محشو لحم متبل وأجبان", price: 29 }
+    ];
+
+    let isOpen = true;
+    const cart = new Map();
+
+    const menuEl = document.getElementById("menu");
+    const statusEl = document.getElementById("shopStatus");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const modal = document.getElementById("checkoutModal");
+    const orderMsg = document.getElementById("orderMsg");
+
+    function renderMenu() {
+      menuEl.innerHTML = MENU_ITEMS.map(item => `
+        <div class="item">
+          <div>
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+            <span class="price">${item.price} ر.س</span>
+          </div>
+          <button class="btn" data-add="${item.id}" ${!isOpen ? "disabled" : ""}>إضافة</button>
+        </div>
+      `).join("");
+
+      menuEl.querySelectorAll("[data-add]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = MENU_ITEMS.find(m => m.id === btn.dataset.add);
+          const current = cart.get(item.id) || { ...item, qty: 0 };
+          current.qty += 1;
+          cart.set(item.id, current);
+          renderCart();
+        });
+      });
+    }
+
+    function renderCart() {
+      let count = 0, total = 0;
+      cart.forEach(v => { count += v.qty; total += v.qty * v.price; });
+      cartCountEl.textContent = `السلة: ${count} صنف`;
+      cartTotalEl.textContent = total;
+      checkoutBtn.disabled = count === 0 || !isOpen;
+    }
+
+    onSnapshot(doc(db, "settings", "shop"), (snap) => {
+      isOpen = snap.exists() ? snap.data().isOpen !== false : true;
+      statusEl.textContent = isOpen ? "مفتوح الآن" : "مغلق حالياً";
+      statusEl.className = `status-badge ${isOpen ? "open" : "closed"}`;
+      renderMenu();
+      renderCart();
+    });
+
+    checkoutBtn.addEventListener("click", () => modal.classList.add("show"));
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("show"));
+
+    document.getElementById("submitOrder").addEventListener("click", async () => {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const notes = document.getElementById("custNotes").value.trim();
+      if (!name || !phone) return alert("يرجى إدخال الاسم ورقم الجوال.");
+
+      const items = [...cart.values()].map(({ id, name, price, qty }) => ({ id, name, price, qty }));
+      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+      try {
+        const ref = await addDoc(collection(db, "orders"), {
+          customerName: name,
+          phone,
+          notes,
+          items,
+          total,
+          status: "new",
+          createdAt: serverTimestamp()
+        });
+        cart.clear();
+        renderCart();
+        modal.classList.remove("show");
+        orderMsg.style.display = "block";
+        orderMsg.textContent = `تم إرسال طلبك بنجاح! رقم المتابعة: ${ref.id.slice(0, 6).toUpperCase()}`;
+      } catch (err) {
+        alert("تعذر إرسال الطلب: " + err.message);
+      }
+    });
+
+    renderMenu();
+  </script>
+</body>
+</html>
