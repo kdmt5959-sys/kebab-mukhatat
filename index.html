@@ -16,72 +16,103 @@
       --ok: #38b279;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 110px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 115px; }
     header {
       position: sticky; top: 0; z-index: 10;
-      background: rgba(15,13,11,0.92); backdrop-filter: blur(10px);
+      background: rgba(15,13,11,0.94); backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(212,175,55,0.25);
-      padding: 16px; display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .brand h1 { margin: 0; font-size: 1.25rem; color: var(--gold); letter-spacing: 0.5px; }
-    .brand small { color: var(--muted); }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: var(--gold); }
+    .brand small { color: var(--muted); font-size: 0.82rem; }
     .status-badge {
-      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
-      border: 1px solid currentColor;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid currentColor; white-space: nowrap;
     }
     .open { color: var(--ok); background: rgba(56,178,121,0.12); }
     .closed { color: var(--danger); background: rgba(224,82,82,0.12); }
-    main { max-width: 760px; margin: 20px auto; padding: 0 16px; }
-    .menu-grid { display: grid; gap: 12px; }
+    .cats {
+      max-width: 820px; margin: 14px auto 0; padding: 0 16px;
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      background: var(--card); color: var(--muted); border: 1px solid rgba(212,175,55,0.22);
+      border-radius: 999px; padding: 8px 14px; font-size: 0.86rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cat-btn.active { background: var(--gold); color: #120f0a; border-color: var(--gold); }
+    main { max-width: 820px; margin: 16px auto; padding: 0 16px; }
+    .section-title {
+      margin: 22px 0 10px; font-size: 1.05rem; color: var(--gold);
+      border-right: 3px solid var(--gold); padding-right: 10px;
+    }
+    .menu-grid { display: grid; gap: 10px; }
     .item {
       background: var(--card); border: 1px solid rgba(212,175,55,0.18);
       border-radius: 14px; padding: 14px 16px;
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .item h3 { margin: 0 0 4px; font-size: 1.05rem; }
-    .item p { margin: 0; color: var(--muted); font-size: 0.88rem; }
-    .price { color: var(--gold); font-weight: 700; margin-top: 6px; display: inline-block; }
+    .item h3 { margin: 0 0 4px; font-size: 1rem; }
+    .price { color: var(--gold); font-weight: 700; font-size: 0.95rem; }
+    .variants { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
     .btn {
       background: var(--gold); color: #120f0a; border: none; border-radius: 10px;
-      padding: 10px 14px; font-weight: 700; cursor: pointer;
+      padding: 8px 12px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
     }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-opt {
+      background: rgba(212,175,55,0.12); color: var(--text);
+      border: 1px solid rgba(212,175,55,0.35); border-radius: 9px;
+      padding: 7px 10px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
+    }
+    .btn-opt:hover, .btn:hover { filter: brightness(1.08); }
+    .btn:disabled, .btn-opt:disabled { opacity: 0.4; cursor: not-allowed; }
     .cart-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: #16120f; border-top: 1px solid rgba(212,175,55,0.35);
-      padding: 14px 16px;
+      padding: 12px 16px; z-index: 20;
     }
-    .cart-inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .cart-inner { max-width: 820px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal.show { display: flex; }
     .sheet {
-      width: 100%; max-width: 480px; background: var(--card);
-      border: 1px solid rgba(212,175,55,0.35); border-radius: 16px; padding: 20px;
+      width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto;
+      background: var(--card); border: 1px solid rgba(212,175,55,0.35);
+      border-radius: 16px; padding: 20px;
+    }
+    .cart-list { border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 14px; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: 0.9rem; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(212,175,55,0.4);
+      background: transparent; color: var(--gold); font-weight: 700; cursor: pointer;
     }
     input, textarea {
-      width: 100%; margin-top: 8px; margin-bottom: 12px; padding: 10px 12px;
+      width: 100%; margin-top: 6px; margin-bottom: 12px; padding: 10px 12px;
       border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
       background: #110e0c; color: var(--text);
     }
     .row { display: flex; gap: 10px; justify-content: flex-end; }
     .btn-ghost { background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.15); }
-    .msg { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--gold-soft); color: var(--gold); display: none; }
+    .msg { margin-top: 14px; padding: 12px; border-radius: 10px; background: var(--gold-soft); color: var(--gold); display: none; font-weight: 700; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>كباب المخطط</h1>
-      <small>مشويات فاخرة على الفحم</small>
+      <small>الطعم اللذيذ .. والجودة الأفضل</small>
     </div>
     <div id="shopStatus" class="status-badge open">جاري التحقق...</div>
   </header>
 
+  <nav id="categories" class="cats"></nav>
+
   <main>
-    <div id="menu" class="menu-grid"></div>
+    <div id="menu"></div>
     <div id="orderMsg" class="msg"></div>
   </main>
 
@@ -89,7 +120,7 @@
     <div class="cart-inner">
       <div>
         <strong id="cartCount">السلة: 0 صنف</strong>
-        <div style="color:var(--muted); font-size:0.88rem;">الإجمالي: <span id="cartTotal">0</span> ر.س</div>
+        <div style="color:var(--muted); font-size:0.88rem;">الإجمالي: <span id="cartTotal">0</span> ريال</div>
       </div>
       <button id="checkoutBtn" class="btn" disabled>إتمام الطلب</button>
     </div>
@@ -97,7 +128,8 @@
 
   <div id="checkoutModal" class="modal">
     <div class="sheet">
-      <h3 style="margin-top:0; color:var(--gold);">تأكيد الطلب</h3>
+      <h3 style="margin-top:0; color:var(--gold);">مراجعة وتأكيد الطلب</h3>
+      <div id="cartItemsList" class="cart-list"></div>
       <label>اسم العميل</label>
       <input id="custName" type="text" placeholder="مثال: أبو محمد" required />
       <label>رقم الجوال</label>
@@ -130,42 +162,188 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const MENU_ITEMS = [
-      { id: "kebab-mix", name: "صحن كباب مشكل", desc: "لحم ودجاج متبل على الفحم مع خبز وحمص", price: 38 },
-      { id: "awsal", name: "أوصال لحم فاخر", desc: "قطع لحم طرية مشوية مع صوص خاص", price: 44 },
-      { id: "shish", name: "شيش طاووق", desc: "أوراك دجاج متبلة بالليمون والثوم", price: 32 },
-      { id: "arayes", name: "عرايس لحم بالمخطط", desc: "خبز محمص محشو لحم متبل وأجبان", price: 29 }
+    const MENU_CATEGORIES = [
+      {
+        id: "plates",
+        title: "الصحون",
+        items: [
+          { id: "p-4", name: "4 سيخ", options: [{ label: "إضافة", price: 40 }] },
+          { id: "p-6", name: "6 سيخ", options: [{ label: "إضافة", price: 55 }] },
+          { id: "p-8", name: "8 سيخ", options: [{ label: "إضافة", price: 70 }] },
+          { id: "p-16", name: "16 سيخ", options: [{ label: "إضافة", price: 135 }] },
+          { id: "p-half", name: "نص حبة دجاج", options: [{ label: "إضافة", price: 18 }] },
+          { id: "p-full", name: "حبة دجاج", options: [{ label: "إضافة", price: 36 }] }
+        ]
+      },
+      {
+        id: "sandwiches",
+        title: "1- سندوتشات كباب",
+        items: [
+          { id: "s-kebab-ch", name: "كباب دجاج", options: [{ label: "إضافة", price: 8 }] },
+          { id: "s-awsal-ch", name: "أوصال دجاج", options: [{ label: "إضافة", price: 9 }] },
+          { id: "s-kebab-mt", name: "كباب لحم", options: [{ label: "إضافة", price: 10 }] },
+          { id: "s-awsal-mt", name: "أوصال لحم", options: [{ label: "إضافة", price: 11 }] },
+          { id: "s-shrimp", name: "روبيان", options: [{ label: "إضافة", price: 12 }] }
+        ]
+      },
+      {
+        id: "shawarma",
+        title: "2- الشاورما",
+        items: [
+          { id: "sh-rocket-ch", name: "صاروخ شاورما دجاج", options: [{ label: "بدون جبن", price: 10 }, { label: "مع جبن", price: 11 }] },
+          { id: "sh-sm-ch", name: "شاورما دجاج صغير", options: [{ label: "بدون جبن", price: 6 }, { label: "مع جبن", price: 7 }] },
+          { id: "sh-rocket-mt", name: "صاروخ شاورما لحم", options: [{ label: "بدون جبن", price: 12 }, { label: "مع جبن", price: 13 }] },
+          { id: "sh-sm-mt", name: "شاورما لحم صغير", options: [{ label: "بدون جبن", price: 8 }, { label: "مع جبن", price: 9 }] }
+        ]
+      },
+      {
+        id: "arabic-shawarma",
+        title: "3- الشاورما العربي والباشكا",
+        items: [
+          { id: "ar-sm-ch", name: "شاورما عربي صغير دجاج", options: [{ label: "بدون جبن", price: 16 }, { label: "مع جبن", price: 17 }] },
+          { id: "ar-md-ch", name: "شاورما عربي وسط دجاج", options: [{ label: "بدون جبن", price: 20 }, { label: "مع جبن", price: 21 }] },
+          { id: "ar-lg-ch", name: "شاورما عربي كبير دجاج", options: [{ label: "بدون جبن", price: 25 }, { label: "مع جبن", price: 26 }] },
+          { id: "ar-sm-mt", name: "شاورما عربي صغير لحم", options: [{ label: "بدون جبن", price: 18 }, { label: "مع جبن", price: 19 }] },
+          { id: "ar-md-mt", name: "شاورما عربي وسط لحم", options: [{ label: "بدون جبن", price: 23 }, { label: "مع جبن", price: 24 }] },
+          { id: "ar-lg-mt", name: "شاورما عربي كبير لحم", options: [{ label: "بدون جبن", price: 27 }, { label: "مع جبن", price: 28 }] },
+          { id: "bashka-ch", name: "باشكا دجاج", options: [{ label: "بدون جبن", price: 20 }, { label: "مع جبن", price: 21 }] },
+          { id: "bashka-mt", name: "باشكا لحم", options: [{ label: "بدون جبن", price: 25 }, { label: "مع جبن", price: 26 }] }
+        ]
+      },
+      {
+        id: "burgers",
+        title: "4- البرجر",
+        items: [
+          { id: "bg-ch", name: "برجر دجاج", options: [{ label: "إضافة", price: 10 }] },
+          { id: "bg-zinger", name: "برجر زنجر", options: [{ label: "إضافة", price: 10 }] },
+          { id: "bg-mt", name: "برجر لحم", options: [{ label: "إضافة", price: 12 }] }
+        ]
+      },
+      {
+        id: "pizza",
+        title: "5- البيتزا",
+        items: [
+          { id: "pz-veg", name: "بيتزا خضار", options: [{ label: "وسط", price: 13 }, { label: "كبير", price: 17 }] },
+          { id: "pz-ch", name: "بيتزا دجاج", options: [{ label: "وسط", price: 15 }, { label: "كبير", price: 20 }] },
+          { id: "pz-mt", name: "بيتزا لحم", options: [{ label: "وسط", price: 15 }, { label: "كبير", price: 20 }] },
+          { id: "pz-pep", name: "بيتزا بيبروني", options: [{ label: "وسط", price: 15 }, { label: "كبير", price: 20 }] },
+          { id: "pz-mix", name: "بيتزا مكس جبنة", options: [{ label: "وسط", price: 14 }, { label: "كبير", price: 18 }] }
+        ]
+      },
+      {
+        id: "pies",
+        title: "6- الفطائر",
+        items: [
+          { id: "pie-cheese", name: "فطيرة جبنة", options: [{ label: "إضافة", price: 7 }] },
+          { id: "pie-labneh", name: "فطيرة لبنة", options: [{ label: "إضافة", price: 7 }] },
+          { id: "pie-zaatar", name: "فطيرة زعتر", options: [{ label: "إضافة", price: 7 }] },
+          { id: "pie-ch", name: "فطيرة دجاج", options: [{ label: "إضافة", price: 7 }] },
+          { id: "pie-mt", name: "فطيرة لحم", options: [{ label: "إضافة", price: 7 }] },
+          { id: "pie-mix", name: "فطيرة مكس", options: [{ label: "إضافة", price: 8 }] }
+        ]
+      },
+      {
+        id: "meals",
+        title: "7- الوجبات",
+        items: [
+          { id: "meal-kebab-ch", name: "وجبة كباب دجاج", options: [{ label: "إضافة", price: 16 }] },
+          { id: "meal-awsal-ch", name: "وجبة أوصال دجاج", options: [{ label: "إضافة", price: 17 }] },
+          { id: "meal-kebab-mt", name: "وجبة كباب لحم", options: [{ label: "إضافة", price: 18 }] },
+          { id: "meal-awsal-mt", name: "وجبة أوصال لحم", options: [{ label: "إضافة", price: 19 }] },
+          { id: "meal-shrimp", name: "وجبة روبيان", options: [{ label: "إضافة", price: 20 }] }
+        ]
+      },
+      {
+        id: "drinks",
+        title: "8- المشروبات",
+        items: [
+          { id: "dr-pepsi", name: "بيبسي", options: [{ label: "إضافة", price: 3 }] },
+          { id: "dr-citrus", name: "حمضيات", options: [{ label: "إضافة", price: 3 }] },
+          { id: "dr-dew", name: "ديو", options: [{ label: "إضافة", price: 3 }] },
+          { id: "dr-7up", name: "سفن أب", options: [{ label: "إضافة", price: 3 }] },
+          { id: "dr-mirinda", name: "ميرندا برتقال", options: [{ label: "إضافة", price: 3 }] },
+          { id: "dr-rabie", name: "ربيع", options: [{ label: "إضافة", price: 2.5 }] },
+          { id: "dr-suntop", name: "سن توب", options: [{ label: "إضافة", price: 2.5 }] },
+          { id: "dr-sunkola", name: "سن كولا", options: [{ label: "إضافة", price: 2.5 }] }
+        ]
+      }
     ];
 
     let isOpen = true;
+    let activeCategory = "all";
     const cart = new Map();
 
+    const catsEl = document.getElementById("categories");
     const menuEl = document.getElementById("menu");
     const statusEl = document.getElementById("shopStatus");
     const cartCountEl = document.getElementById("cartCount");
     const cartTotalEl = document.getElementById("cartTotal");
+    const cartItemsListEl = document.getElementById("cartItemsList");
     const checkoutBtn = document.getElementById("checkoutBtn");
     const modal = document.getElementById("checkoutModal");
     const orderMsg = document.getElementById("orderMsg");
 
+    function renderCategories() {
+      const tabs = [{ id: "all", title: "الكل" }, ...MENU_CATEGORIES.map(c => ({ id: c.id, title: c.title }))];
+      catsEl.innerHTML = tabs.map(t => `
+        <button class="cat-btn ${activeCategory === t.id ? "active" : ""}" data-cat="${t.id}">${t.title}</button>
+      `).join("");
+
+      catsEl.querySelectorAll("[data-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderMenu();
+        });
+      });
+    }
+
     function renderMenu() {
-      menuEl.innerHTML = MENU_ITEMS.map(item => `
-        <div class="item">
-          <div>
-            <h3>${item.name}</h3>
-            <p>${item.desc}</p>
-            <span class="price">${item.price} ر.س</span>
-          </div>
-          <button class="btn" data-add="${item.id}" ${!isOpen ? "disabled" : ""}>إضافة</button>
+      const catsToShow = activeCategory === "all"
+        ? MENU_CATEGORIES
+        : MENU_CATEGORIES.filter(c => c.id === activeCategory);
+
+      menuEl.innerHTML = catsToShow.map(cat => `
+        <h2 class="section-title">${cat.title}</h2>
+        <div class="menu-grid">
+          ${cat.items.map(item => {
+            const pricesText = item.options.length === 1 && item.options[0].label === "إضافة"
+              ? `${item.options[0].price} ريال`
+              : item.options.map(o => `${o.label}: ${o.price} ريال`).join(" | ");
+
+            const buttonsHtml = item.options.map((opt, idx) => `
+              <button class="${item.options.length === 1 ? "btn" : "btn-opt"}"
+                data-add="${cat.id}__${item.id}__${idx}"
+                ${!isOpen ? "disabled" : ""}>
+                ${item.options.length === 1 ? "إضافة" : `${opt.label} (${opt.price})`}
+              </button>
+            `).join("");
+
+            return `
+              <div class="item">
+                <div>
+                  <h3>${item.name}</h3>
+                  <span class="price">${pricesText}</span>
+                </div>
+                <div class="variants">${buttonsHtml}</div>
+              </div>
+            `;
+          }).join("")}
         </div>
       `).join("");
 
       menuEl.querySelectorAll("[data-add]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const item = MENU_ITEMS.find(m => m.id === btn.dataset.add);
-          const current = cart.get(item.id) || { ...item, qty: 0 };
+          const [catId, itemId, optIdx] = btn.dataset.add.split("__");
+          const cat = MENU_CATEGORIES.find(c => c.id === catId);
+          const item = cat.items.find(i => i.id === itemId);
+          const opt = item.options[Number(optIdx)];
+          const key = `${item.id}_${opt.label}`;
+          const displayName = opt.label === "إضافة" ? item.name : `${item.name} (${opt.label})`;
+
+          const current = cart.get(key) || { id: key, name: displayName, price: opt.price, qty: 0 };
           current.qty += 1;
-          cart.set(item.id, current);
+          cart.set(key, current);
           renderCart();
         });
       });
@@ -175,8 +353,43 @@
       let count = 0, total = 0;
       cart.forEach(v => { count += v.qty; total += v.qty * v.price; });
       cartCountEl.textContent = `السلة: ${count} صنف`;
-      cartTotalEl.textContent = total;
+      cartTotalEl.textContent = Number.isInteger(total) ? total : total.toFixed(1);
       checkoutBtn.disabled = count === 0 || !isOpen;
+
+      if (cart.size === 0) {
+        cartItemsListEl.innerHTML = `<p style="color:var(--muted); margin:0;">السلة فارغة.</p>`;
+        return;
+      }
+
+      cartItemsListEl.innerHTML = [...cart.values()].map(v => `
+        <div class="cart-row">
+          <div>
+            <strong>${v.name}</strong>
+            <div style="color:var(--muted); font-size:0.82rem;">${v.price} ريال</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" data-dec="${v.id}">-</button>
+            <span>${v.qty}</span>
+            <button class="qty-btn" data-inc="${v.id}">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      cartItemsListEl.querySelectorAll("[data-inc]").forEach(b => {
+        b.addEventListener("click", () => {
+          const item = cart.get(b.dataset.inc);
+          item.qty += 1;
+          renderCart();
+        });
+      });
+      cartItemsListEl.querySelectorAll("[data-dec]").forEach(b => {
+        b.addEventListener("click", () => {
+          const item = cart.get(b.dataset.dec);
+          item.qty -= 1;
+          if (item.qty <= 0) cart.delete(b.dataset.dec);
+          renderCart();
+        });
+      });
     }
 
     onSnapshot(doc(db, "settings", "shop"), (snap) => {
@@ -187,7 +400,10 @@
       renderCart();
     });
 
-    checkoutBtn.addEventListener("click", () => modal.classList.add("show"));
+    checkoutBtn.addEventListener("click", () => {
+      renderCart();
+      modal.classList.add("show");
+    });
     document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("show"));
 
     document.getElementById("submitOrder").addEventListener("click", async () => {
@@ -219,7 +435,9 @@
       }
     });
 
+    renderCategories();
     renderMenu();
+    renderCart();
   </script>
 </body>
 </html>
