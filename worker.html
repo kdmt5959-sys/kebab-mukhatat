@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة العامل | كباب المخطط</title>
+  <style>
+    :root {
+      --bg: #0f0d0b; --card: #191512; --gold: #d4af37;
+      --text: #f5efe6; --muted: #b5a998; --ok: #38b279; --danger: #e05252;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .top {
+      max-width: 900px; margin: 0 auto 20px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+      border-bottom: 1px solid rgba(212,175,55,0.25); padding-bottom: 14px;
+    }
+    h1 { margin: 0; color: var(--gold); font-size: 1.25rem; }
+    .btn {
+      background: var(--gold); color: #120f0a; border: none; border-radius: 10px;
+      padding: 9px 14px; font-weight: 700; cursor: pointer;
+    }
+    .orders { max-width: 900px; margin: 0 auto; display: grid; gap: 12px; }
+    .order {
+      background: var(--card); border: 1px solid rgba(212,175,55,0.2);
+      border-radius: 14px; padding: 16px;
+    }
+    .order-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; background: rgba(212,175,55,0.18); color: var(--gold); }
+    ul { margin: 10px 0; padding-right: 20px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-sm { padding: 6px 11px; font-size: 0.85rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: #231d18; color: var(--text); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>لوحة طلبات كباب المخطط</h1>
+      <small id="shopStateText" style="color:var(--muted);">جاري التحميل...</small>
+    </div>
+    <button id="toggleShop" class="btn">تبديل حالة المطعم</button>
+  </div>
+
+  <div id="ordersList" class="orders"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore, doc, onSnapshot, setDoc, collection, query, orderBy, updateDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyByNewhK3TOw07-H6MtnhrxgBJhKqqHkFE",
+      authDomain: "kebab-mukhatat.firebaseapp.com",
+      projectId: "kebab-mukhatat",
+      storageBucket: "kebab-mukhatat.firebasestorage.app",
+      messagingSenderId: "157238948620",
+      appId: "1:157238948620:web:69827baf75a0d14222cf29",
+      measurementId: "G-22MR5DQ08G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentOpen = true;
+    let firstLoad = true;
+    const knownIds = new Set();
+
+    const shopRef = doc(db, "settings", "shop");
+    const shopStateText = document.getElementById("shopStateText");
+    const toggleShopBtn = document.getElementById("toggleShop");
+    const ordersList = document.getElementById("ordersList");
+
+    const STATUS_LABELS = {
+      new: "جديد",
+      preparing: "قيد التحضير",
+      ready: "جاهز",
+      completed: "مكتمل"
+    };
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (_) {}
+    }
+
+    onSnapshot(shopRef, (snap) => {
+      currentOpen = snap.exists() ? snap.data().isOpen !== false : true;
+      shopStateText.textContent = currentOpen ? "حالة المطعم: مفتوح" : "حالة المطعم: مغلق";
+      toggleShopBtn.textContent = currentOpen ? "إغلاق المطعم" : "فتح المطعم";
+    });
+
+    toggleShopBtn.addEventListener("click", async () => {
+      await setDoc(shopRef, { isOpen: !currentOpen }, { merge: true });
+    });
+
+    const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snap) => {
+      let hasNewOrder = false;
+      snap.docChanges().forEach(ch => {
+        if (ch.type === "added" && !firstLoad && !knownIds.has(ch.doc.id)) {
+          hasNewOrder = true;
+        }
+        knownIds.add(ch.doc.id);
+      });
+      firstLoad = false;
+      if (hasNewOrder) playBeep();
+
+      if (snap.empty) {
+        ordersList.innerHTML = `<div class="order">لا توجد طلبات حتى الآن.</div>`;
+        return;
+      }
+
+      ordersList.
