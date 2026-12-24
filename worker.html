@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة العامل | كباب المخطط</title>
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #0f0d0b;
@@ -54,8 +55,9 @@
       <small id="shopLabel" style="color:var(--muted);">جاري تحميل حالة المطعم...</small>
     </div>
     <div class="controls">
-      <button id="toggleShop" class="btn-gold">تبديل فتح/إغلاق</button>
-      <button id="enableSound" class="btn-ok">تفعيل الصوت</button>
+      <button id="toggleShop" class="btn-gold" type="button">تبديل فتح/إغلاق</button>
+      <button id="enableSound" class="btn-ok" type="button">تفعيل الصوت</button>
+      <button id="testSound" class="btn-warn" type="button">اختبار الصوت</button>
     </div>
   </header>
 
@@ -86,31 +88,62 @@
     let soundEnabled = false;
     let firstLoad = true;
     const seenIds = new Set();
+    let audioCtx = null;
+
+    const alertSound = new Audio("./alert.mp3");
+    alertSound.preload = "auto";
 
     const shopLabel = document.getElementById("shopLabel");
     const ordersList = document.getElementById("ordersList");
+    const enableSoundBtn = document.getElementById("enableSound");
+    const testSoundBtn = document.getElementById("testSound");
 
-    function playBeep() {
-      if (!soundEnabled) return;
+    async function playFallbackBeep() {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.15;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 260);
-      } catch (_) {}
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx || audioCtx.state === "closed") audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        [0, 0.22].forEach((offset) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(980, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.35, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.2);
+        });
+      } catch (e) {
+        console.error("Fallback audio error:", e);
+      }
     }
 
-    document.getElementById("enableSound").addEventListener("click", async (e) => {
+    async function playBeep() {
+      if (!soundEnabled) return;
+      try {
+        alertSound.currentTime = 0;
+        await alertSound.play();
+      } catch (_) {
+        await playFallbackBeep();
+      }
+    }
+
+    enableSoundBtn.addEventListener("click", async () => {
       soundEnabled = true;
-      e.target.textContent = "الصوت مفعّل ✓";
-      playBeep();
+      enableSoundBtn.textContent = "الصوت مفعّل ✓";
+      await playBeep();
+    });
+
+    testSoundBtn.addEventListener("click", async () => {
+      soundEnabled = true;
+      enableSoundBtn.textContent = "الصوت مفعّل ✓";
+      await playBeep();
     });
 
     onSnapshot(doc(db, "settings", "shop"), (snap) => {
