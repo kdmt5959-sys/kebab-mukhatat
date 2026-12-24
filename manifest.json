@@ -1,0 +1,12 @@
+{
+  "name": "لوحة عامل كباب المخطط",
+  "short_name": "عامل المخطط",
+  "start_url": "/kebab-mukhatat/worker.html",
+  "scope": "/kebab-mukhatat/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0d0b",
+  "theme_color": "#d4af37",
+  "dir": "rtl",
+  "lang": "ar"
+}
